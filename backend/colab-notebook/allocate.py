@@ -6,6 +6,7 @@ import json
 import math
 import os
 import random
+import re
 import subprocess
 import sys
 import tempfile
@@ -19,6 +20,8 @@ from run_state import update
 EX_TEMPFAIL = 75
 CAPACITY_MARKER = "TooManyAssignmentsError"
 PENDING_SCHEMA = 1
+ANSI_ESCAPE = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
+EXCEPTION_HEADER = re.compile(r"^(?:\w+\.)*(\w*(?:Error|Exception))(?=:|$)", re.MULTILINE)
 
 
 @dataclass(frozen=True)
@@ -203,6 +206,12 @@ def emit(output: str) -> None:
 
 def exit_status(returncode: int) -> int:
     return returncode if 1 <= returncode <= 255 else 1
+
+
+def is_capacity_error(output: str) -> bool:
+    # Rich tracebacks can show the capacity exception in nearby source lines.
+    exceptions = EXCEPTION_HEADER.findall(ANSI_ESCAPE.sub("", output))
+    return bool(exceptions and exceptions[-1] == CAPACITY_MARKER)
 
 
 def session_is_listed(output: str, session: str) -> bool:
@@ -629,7 +638,7 @@ def allocate(arguments: argparse.Namespace) -> int:
                 classification="submission-timeout",
             )
 
-        if CAPACITY_MARKER not in result.stdout:
+        if not is_capacity_error(result.stdout):
             emit(result.stdout)
             if replacement:
                 assert pending is not None

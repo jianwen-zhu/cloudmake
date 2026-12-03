@@ -447,7 +447,7 @@ with Path(os.environ["FAKE_LOG"]).open("a", encoding="utf-8") as stream:
 if sys.argv[1] == "sessions":
     raise SystemExit(0)
 if sys.argv[1] == "new":
-    print("HTTP 412: TooManyAssignmentsError")
+    print("\033[1mTooManyAssignmentsError:\033[0m Precondition Failed")
     raise SystemExit(1)
 raise SystemExit(f"unexpected command: {sys.argv[1]}")
 ''',

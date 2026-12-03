@@ -5,6 +5,12 @@ once a version is published as a GitHub release.
 
 ## Unreleased
 
+## 1.1.3 - 2026-12-03
+
+- Classify Colab allocation failures by the terminal CLI exception. An HTTP 503
+  fails after one allocation attempt even when a traceback quotes
+  `TooManyAssignmentsError`. Genuine capacity rejections retain bounded retry.
+
 ## 1.1.2
 
 - Add host-side deadlines for Colab ownership checks, metadata reads and source
